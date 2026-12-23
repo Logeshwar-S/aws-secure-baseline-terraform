@@ -1,0 +1,4 @@
+name         = "baseline"
+region       = "us-east-1"
+alert_emails = ["security-team@example.com"]
+lab_mode     = true
