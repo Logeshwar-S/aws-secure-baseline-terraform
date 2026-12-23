@@ -98,8 +98,7 @@ trivy config .
 - Organization-wide version: delegated admin for GuardDuty, Security Hub and
   Config, plus SCPs
 - Cross-region replication of the audit bucket to a separate log-archive account
-- Automated remediation: see
-  [aws-guardduty-auto-remediation](https://github.com/Logeshwar-S/aws-guardduty-auto-remediation)
+- Automated remediation of GuardDuty findings (EventBridge + Lambda isolation playbooks)
 
 ## License
 
