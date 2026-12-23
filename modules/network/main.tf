@@ -1,12 +1,20 @@
 # Three-tier VPC: public (load balancers only), private (apps, egress via NAT),
 # isolated (databases, no internet route). Flow logs for every packet decision.
 
-data "aws_availability_zones" "available" {
+# Zones are pinned by name: the subnet layout is deterministic and cannot
+# shift when AWS adds an Availability Zone. The data source fails the plan
+# early if a listed zone does not exist or is unavailable.
+data "aws_availability_zones" "selected" {
   state = "available"
+  filter {
+    name   = "zone-name"
+    values = var.availability_zones
+  }
 }
 
 locals {
-  azs = slice(data.aws_availability_zones.available.names, 0, var.az_count)
+  azs      = sort(data.aws_availability_zones.selected.names)
+  az_count = length(var.availability_zones)
 }
 
 resource "aws_vpc" "this" {
@@ -29,7 +37,7 @@ resource "aws_internet_gateway" "this" {
 }
 
 resource "aws_subnet" "public" {
-  count                   = var.az_count
+  count                   = local.az_count
   vpc_id                  = aws_vpc.this.id
   cidr_block              = cidrsubnet(var.cidr, 4, count.index)
   availability_zone       = local.azs[count.index]
@@ -38,7 +46,7 @@ resource "aws_subnet" "public" {
 }
 
 resource "aws_subnet" "private" {
-  count             = var.az_count
+  count             = local.az_count
   vpc_id            = aws_vpc.this.id
   cidr_block        = cidrsubnet(var.cidr, 4, count.index + 4)
   availability_zone = local.azs[count.index]
@@ -46,7 +54,7 @@ resource "aws_subnet" "private" {
 }
 
 resource "aws_subnet" "isolated" {
-  count             = var.az_count
+  count             = local.az_count
   vpc_id            = aws_vpc.this.id
   cidr_block        = cidrsubnet(var.cidr, 4, count.index + 8)
   availability_zone = local.azs[count.index]
@@ -93,19 +101,19 @@ resource "aws_route_table" "isolated" {
 }
 
 resource "aws_route_table_association" "public" {
-  count          = var.az_count
+  count          = local.az_count
   subnet_id      = aws_subnet.public[count.index].id
   route_table_id = aws_route_table.public.id
 }
 
 resource "aws_route_table_association" "private" {
-  count          = var.az_count
+  count          = local.az_count
   subnet_id      = aws_subnet.private[count.index].id
   route_table_id = aws_route_table.private.id
 }
 
 resource "aws_route_table_association" "isolated" {
-  count          = var.az_count
+  count          = local.az_count
   subnet_id      = aws_subnet.isolated[count.index].id
   route_table_id = aws_route_table.isolated.id
 }

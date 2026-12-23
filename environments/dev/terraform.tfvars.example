@@ -1,4 +1,5 @@
 name         = "baseline"
 region       = "us-east-1"
+availability_zones = ["us-east-1a", "us-east-1b"]
 alert_emails = ["security-team@example.com"]
 lab_mode     = true

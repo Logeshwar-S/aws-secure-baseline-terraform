@@ -11,12 +11,12 @@ variable "cidr" {
   default = "10.20.0.0/16"
 }
 
-variable "az_count" {
-  type    = number
-  default = 2
+variable "availability_zones" {
+  description = "Availability Zone names to deploy subnets into, e.g. [\"us-east-1a\", \"us-east-1b\"]."
+  type        = list(string)
   validation {
-    condition     = var.az_count >= 1 && var.az_count <= 4
-    error_message = "az_count must be between 1 and 4."
+    condition     = length(var.availability_zones) >= 1 && length(var.availability_zones) <= 4
+    error_message = "Provide between 1 and 4 availability zones."
   }
 }
 

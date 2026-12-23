@@ -45,13 +45,13 @@ module "logging" {
 }
 
 module "network" {
-  source      = "../../modules/network"
-  name        = var.name
-  region      = var.region
-  cidr        = var.vpc_cidr
-  az_count    = 2
-  enable_nat  = var.enable_nat
-  kms_key_arn = module.logging.kms_key_arn
+  source             = "../../modules/network"
+  name               = var.name
+  region             = var.region
+  cidr               = var.vpc_cidr
+  availability_zones = var.availability_zones
+  enable_nat         = var.enable_nat
+  kms_key_arn        = module.logging.kms_key_arn
 }
 
 module "detection" {

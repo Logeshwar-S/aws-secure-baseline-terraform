@@ -5,7 +5,7 @@
 Terraform modules that take a fresh AWS account to a hardened, auditable
 baseline aligned with the **CIS AWS Foundations Benchmark** and **AWS
 Foundational Security Best Practices**. Every push is gated by
-`terraform validate`, **Checkov** and **Trivy**: the code passes 212 Checkov
+`terraform validate`, **Checkov** and **Trivy**: the code passes 218 Checkov
 checks, and each intentional exception is documented inline with its reason.
 
 ## What it builds
